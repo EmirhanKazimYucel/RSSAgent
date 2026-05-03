@@ -1,102 +1,115 @@
-# 🚀 BIOS Haber Ajansı
+# 🚀 BIOS Haber Ajansı (Industrial Intelligence Agent)
 
-**BIOS Haber Ajansı**, Avrupa ve yakın coğrafyadaki endüstriyel operasyonları (fabrika taşınmaları, tesis kapanışları, kapasite artırımları, yeni yatırımlar ve ihaleler) RSS kaynaklarından otomatik olarak toplayan, **Gemini AI** ile analiz eden ve interaktif bir dashboard üzerinde sunan akıllı bir haber takip asistanıdır.
+**BIOS Haber Ajansı**, Avrupa ve Türkiye odaklı endüstriyel operasyonları (fabrika taşınmaları, tesis açılışları, genişleme projeleri ve ihaleler) takip eden, **Gemini 2.0 AI** destekli bir haber toplama ve analiz platformudur.
 
----
-
-## 🛠 Teknoloji Yığını
-
-- **Frontend:** React, Tailwind CSS, Lucide Icons
-- **Backend:** Node.js, Express, RSS-Parser
-- **AI/LLM:** Google Gemini API (gemini-2.0-flash)
-- **Harita:** Leaflet.js / OpenStreetMap (Nominatim Geocoding)
-- **Veri Saklama:** JSON tabanlı yerel cache (Hafif ve hızlı taşınabilirlik)
+Sistem, RSS kaynaklarından beslenen verileri anlık olarak analiz eder, operasyonel olayları ayıklar ve her habere özgün bir **BIOS-Fit™** skoru atayarak satış ve lojistik fırsatlarını önceliklendirir.
 
 ---
 
-## 🚀 Hızlı Başlangıç
+## 📸 Genel Bakış
 
-### 1. Gereksinimler
-- Node.js (v18+)
-- Gemini API Key (Google AI Studio'dan ücretsiz alınabilir)
+- **Akıllı Dashboard:** Haber havuzundaki gelişmeleri "Yüksek Fırsat", "İzlenecek" ve "Düşük Alaka" kategorilerinde görün.
+- **Harita Entegrasyonu:** Endüstriyel taşınmaları (Nereden -> Nereye) interaktif harita üzerinde lojistik rotalarla takip edin.
+- **Zaman Çizelgesi:** Şirketlerin yatırım ve taşınma takvimlerini kronolojik olarak inceleyin.
+- **Excel Export:** Verileri analiz için tek tıkla dışa aktarın.
 
-### 2. Kurulum
-```bash
-# Projeyi klonlayın
-git clone <repo-url>
-cd RSSAgent
+---
 
-# Backend bağımlılıklarını kurun
-cd backend
-npm install
+## 🛠 Teknik Mimari
 
-# Frontend bağımlılıklarını kurun
-cd ../frontend
-npm install
+```mermaid
+graph TD
+    A[RSS Kaynakları] -->|Fetch| B[Node.js Backend]
+    B -->|Preprocessing| C[buildCorpus]
+    C -->|AI Analysis| D[Gemini 2.0 API]
+    D -->|Structured JSON| E[BIOS-Fit Skor Motoru]
+    E -->|Persistence| F[Local JSON Cache]
+    F -->|REST API| G[React Frontend]
+    G -->|Interactive UI| H[Dashboard / Map / Timeline]
 ```
 
-### 3. Yapılandırma
-`backend` klasöründe bir `.env` dosyası oluşturun:
+### Teknoloji Yığını
+- **Frontend:** React 18, Tailwind CSS, Lucide Icons, Leaflet (Maps).
+- **Backend:** Node.js (Express), RSS-Parser, Google Generative AI SDK.
+- **Veri:** Dosya tabanlı JSON depolama (Hız ve taşınabilirlik için).
+- **Geocoding:** OpenStreetMap (Nominatim API) + Yerel Cache.
+
+---
+
+## 🧠 AI & BIOS-Fit™ Skorlama Algoritması
+
+Sistem, her haberi deterministik bir formülle 0-100 arasında puanlar:
+**Skor = 100 × (0.30·E + 0.25·A + 0.20·G + 0.15·T + 0.10·C)**
+
+| Bileşen | Açıklama | Puanlama Mantığı |
+| :--- | :--- | :--- |
+| **E (Event Type)** | Olayın Tipi | Taşıma (1.0), Yeni Tesis (0.9), Genişleme (0.75), Kapanış (0.45) |
+| **A (Actor Clarity)** | Veri Netliği | Şirket, lokasyon ve sektör bilgilerinin tamlığına göre. |
+| **G (Geography)** | Coğrafi Uyum | Avrupa ve Türkiye (1.0), Komşu Ülkeler (0.5), Diğer (0.1). |
+| **T (Timeline)** | Zamanlama | Yakın tarih (1.0), Orta vade (0.7), Uzun vade (0.4). |
+| **C (Confidence)** | Kaynak Güveni | Reuters/Bloomberg (0.85), Sektörel Yayınlar (0.7), BIOS (1.0). |
+
+### AI Prompt Mühendisliği
+Gemini 2.0'a gönderilen ana prompt, metinden varlık (entity) çıkarımı yaparken aynı zamanda profesyonel Türkçe özetler üretir. "Other" tipi haberler (basın bültenleri, makro yorumlar) otomatik olarak filtrelenir veya düşük puanlanır.
+
+---
+
+## 📂 Proje Yapısı
+
+```text
+RSSAgent/
+├── backend/
+│   ├── server.js           # Ana API ve AI entegrasyonu
+│   ├── biosFit.js          # Skorlama motoru mantığı
+│   ├── articleFetch.js     # Tam metin çekme modülü
+│   ├── news_cache.json     # Analiz edilmiş haberler
+│   └── rss_sources.json    # Kaynak listesi
+├── frontend/
+│   ├── src/
+│   │   ├── components/     # UI Bileşenleri (Sidebar, Map, List vb.)
+│   │   └── App.jsx         # Ana uygulama mantığı
+├── doc/                    # Teknik isterler ve metodoloji
+└── README.md               # Bu dosya
+```
+
+---
+
+## 🚀 Kurulum ve Çalıştırma
+
+### 1. Ortam Değişkenleri
+`backend/.env` dosyasını oluşturun:
 ```env
 PORT=3001
-GEMINI_API_KEY=YOUR_API_KEY_HERE
+GEMINI_API_KEY=your_api_key
 GEMINI_MODEL=gemini-2.0-flash
+GEMINI_CALL_GAP_MS=500
 ```
 
-### 4. Çalıştırma
+### 2. Backend Başlatma
 ```bash
-# Backend'i başlatın (backend klasöründe)
+cd backend
+npm install
 node server.js
+```
 
-# Frontend'i başlatın (frontend klasöründe)
+### 3. Frontend Başlatma
+```bash
+cd frontend
+npm install
 npm run dev
 ```
 
 ---
 
-## 🧠 AI Analiz ve Prompt Mühendisliği
+## 📡 API Endpoints
 
-Sistem, her haberi BIOS-Fit™ adı verilen özel bir skorlama algoritması ile analiz eder. Bu süreçte Gemini AI, haberin operasyonel değerini, coğrafi uygunluğunu ve satış potansiyelini ölçer.
-
-### Kullanılan Sistem Promptu
-Sistem her makale için aşağıdaki yapılandırılmış promptu kullanır:
-
-```text
-Sen BIOS sisteminin endüstriyel satış ve fiziksel operasyon haber analistisin.
-HEDEF KİTLE: Avrupa ve yakın coğrafyada üretim tesisi, depo, fabrika, montaj hattı — somut operasyonel olaylar.
-
-GÖREV: Aşağıdaki metni analiz et. Yalnızca GEÇERLİ bir JSON nesnesi döndür.
-
-JSON Şeması:
-{
-  "event_type": "relocation | closure | expansion | new_plant | tender | other",
-  "title_tr": "Akıcı Türkçe başlık",
-  "summary_tr": "3-4 cümlelik profesyonel Türkçe özet",
-  "company": "Şirket adı",
-  "from_location": "Çıkış lokasyonu",
-  "to_location": "Hedef lokasyonu",
-  "sector": "Sektör bilgisi",
-  "score": 0-100 (BIOS-Fit Skoru)
-}
-```
-
-### BIOS-Fit™ Skorlama Kriterleri
-1.  **Operasyonel Netlik (30 Puan):** Olay ne kadar somut? (Fabrika açılışı vs. Genel strateji)
-2.  **Coğrafi Uyumluluk (25 Puan):** BIOS hedef bölgeleriyle (Avrupa/Türkiye) uyum.
-3.  **Satış Fırsatı (25 Puan):** CAPEX veya lojistik hizmet ihtiyacı doğurma potansiyeli.
-4.  **Veri Kalitesi (20 Puan):** Şirket ve lokasyon bilgilerinin netliği.
+| Method | Endpoint | Açıklama |
+| :--- | :--- | :--- |
+| `GET` | `/api/news` | Tüm analiz edilmiş haberleri getirir. |
+| `POST` | `/api/news/refresh` | Kaynakları tarar, AI analizini başlatır. |
+| `GET` | `/api/rss` | Mevcut RSS kaynaklarını listeler. |
+| `POST` | `/api/rss` | Yeni bir RSS kaynağı ekler (ve doğrular). |
+| `GET` | `/api/geocode` | Lokasyon adını koordinatlara çevirir. |
 
 ---
 
-## 📊 Özellikler
-
-- **Akıllı Filtreleme:** Haberleri BIOS-Fit skoruna, tarihine veya bölgesine göre filtreleyin.
-- **Harita Görünümü:** Lojistik operasyonları (Nereden -> Nereye) harita üzerinde çizgilerle takip edin.
-- **Otomatik Yenileme:** 5 dakikadan 1 saate kadar değişen periyotlarla haber havuzunu güncel tutun.
-- **Excel/CSV Export:** Filtrelenmiş haberleri analiz için dışa aktarın.
-- **Karanlık Mod:** Göz yormayan, modern gece arayüzü.
-
----
-
-## 📄 Lisans
-Bu proje eğitim ve demo amaçlı geliştirilmiştir. Tüm hakları saklıdır.
