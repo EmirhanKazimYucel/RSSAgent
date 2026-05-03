@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "name": "The Loadstar",
+    "url": "https://theloadstar.com/feed/",
+    "status": "ok"
+  },
+  {
+    "id": 2,
+    "name": "\"factory OR plant closure OR expansion OR relocation Europe\" - Google News",
+    "url": "https://news.google.com/rss/search?q=factory+OR+plant+closure+OR+expansion+OR+relocation+Europe&hl=en-GB&gl=GB&ceid=GB:en",
+    "status": "ok"
+  },
+  {
+    "id": 3,
+    "name": "Logistics Manager",
+    "url": "https://www.logisticsmanager.com/feed/",
+    "status": "ok"
+  },
+  {
+    "id": 4,
+    "name": "Latest Posts - Supply Chain 24/7",
+    "url": "https://www.supplychain247.com/rss",
+    "status": "ok"
+  },
+  {
+    "id": 5,
+    "name": "\"Fabrik OR Werk Schließung OR Erweiterung OR Verlagerung\" - Google News",
+    "url": "https://news.google.com/rss/search?q=Fabrik+OR+Werk+Schließung+OR+Erweiterung+OR+Verlagerung&hl=de&gl=DE&ceid=DE:de",
+    "status": "ok"
+  }
+]

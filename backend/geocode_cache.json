@@ -1,0 +1,79 @@
+{
+  "europe": {
+    "lat": 51,
+    "lng": 10,
+    "provider": "nominatim",
+    "query": "Europe",
+    "ts": "2026-05-03T03:58:30.051Z"
+  },
+  "uk": {
+    "lat": 54.7023545,
+    "lng": -3.2765753,
+    "provider": "nominatim",
+    "query": "UK",
+    "ts": "2026-05-03T03:58:30.288Z"
+  },
+  "paris": {
+    "lat": 48.8588897,
+    "lng": 2.320041,
+    "provider": "nominatim",
+    "query": "Paris",
+    "ts": "2026-05-03T05:17:28.634Z"
+  },
+  "spain": {
+    "lat": 39.3260685,
+    "lng": -4.8379791,
+    "provider": "nominatim",
+    "query": "Spain",
+    "ts": "2026-05-03T05:17:32.321Z"
+  },
+  "france": {
+    "lat": 46.603354,
+    "lng": 1.8883335,
+    "provider": "nominatim",
+    "query": "France",
+    "ts": "2026-05-03T05:17:33.478Z"
+  },
+  "germany": {
+    "lat": 51.1638175,
+    "lng": 10.4478313,
+    "provider": "nominatim",
+    "query": "Germany",
+    "ts": "2026-05-03T05:17:34.481Z"
+  },
+  "hungary": {
+    "lat": 47.1817585,
+    "lng": 19.5060937,
+    "provider": "nominatim",
+    "query": "Hungary",
+    "ts": "2026-05-03T06:33:44.005Z"
+  },
+  "poland": {
+    "lat": 52.215933,
+    "lng": 19.134422,
+    "provider": "nominatim",
+    "query": "Poland",
+    "ts": "2026-05-03T06:33:45.186Z"
+  },
+  "london": {
+    "lat": 51.5074456,
+    "lng": -0.1277653,
+    "provider": "nominatim",
+    "query": "London",
+    "ts": "2026-05-03T09:32:26.076Z"
+  },
+  "debrecen": {
+    "lat": 47.531399,
+    "lng": 21.6259782,
+    "provider": "nominatim",
+    "query": "Debrecen",
+    "ts": "2026-05-03T09:38:52.937Z"
+  },
+  "berlin": {
+    "lat": 52.5173885,
+    "lng": 13.3951309,
+    "provider": "nominatim",
+    "query": "Berlin",
+    "ts": "2026-05-03T09:51:20.860Z"
+  }
+}

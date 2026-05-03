@@ -1,0 +1,191 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+@layer base {
+  :root {
+    --color-background-primary: #ffffff;
+    --color-background-secondary: #f9fafb;
+    --color-background-tertiary: #f3f4f6;
+    
+    --color-border-primary: #d1d5db;
+    --color-border-secondary: #e5e7eb;
+    --color-border-tertiary: #f3f4f6;
+    
+    --color-text-primary: #111827;
+    --color-text-secondary: #4b5563;
+    --color-text-tertiary: #6b7280;
+
+    --color-text-danger: #A32D2D;
+  }
+
+  .dark {
+    --color-background-primary: #262626; /* panels */
+    --color-background-secondary: #333333; /* hovers, inputs */
+    --color-background-tertiary: #1a1a1a; /* main app bg */
+    
+    --color-border-primary: #555555;
+    --color-border-secondary: #404040;
+    --color-border-tertiary: #333333;
+    
+    --color-text-primary: #f3f4f6;
+    --color-text-secondary: #9ca3af;
+    --color-text-tertiary: #6b7280;
+    
+    --color-text-danger: #ef4444;
+  }
+
+  /* Map View Specific Styles */
+  .pin { cursor: pointer; }
+  .pin circle { transition: r 0.15s; }
+  .pin:hover circle.outer { r: 14px; }
+  .pin-label { font-size: 10px; font-weight: 500; pointer-events: none; }
+  
+  .flow-line { stroke-dasharray: 5 3; animation: dash 1.4s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -16; } }
+  
+  .map-legend { 
+    position: absolute; bottom: 10px; left: 10px; 
+    background: var(--color-background-primary); 
+    border: 1px solid var(--color-border-tertiary); 
+    border-radius: var(--border-radius-md); 
+    padding: 7px 10px; display: flex; flex-direction: column; gap: 4px; 
+  }
+  .legend-row { display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--color-text-secondary); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  
+  .map-controls { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 4px; }
+  .map-btn { 
+    width: 28px; height: 28px; background: var(--color-background-primary); 
+    border: 1px solid var(--color-border-secondary); border-radius: var(--border-radius-md); 
+    font-size: 15px; display: flex; align-items: center; justify-content: center; 
+    cursor: pointer; color: var(--color-text-primary); 
+  }
+  .map-btn:hover { background: var(--color-background-secondary); }
+
+  .fpill {
+    font-size: 13px; padding: 5px 12px; border-radius: 12px; cursor: pointer; border: 1px solid transparent; user-select: none; font-weight: 500;
+  }
+  .fpill.active { border-color: var(--color-border-secondary); }
+  .fp-all { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  .fp-all.active { background: #E6F1FB; color: #0C447C; border-color: #85B7EB; }
+  .fp-relocation { background: #E6F1FB; color: #0C447C; }
+  .fp-relocation.active { border-color: #378ADD; }
+  .fp-closure { background: #FCEBEB; color: #791F1F; }
+  .fp-closure.active { border-color: #E24B4A; }
+  .fp-expansion { background: #EAF3DE; color: #27500A; }
+  .fp-expansion.active { border-color: #639922; }
+  .fp-new_plant { background: #EEEDFE; color: #3C3489; }
+  .fp-new_plant.active { border-color: #7F77DD; }
+  .fp-tender { background: #FAEEDA; color: #633806; }
+  .fp-tender.active { border-color: #EF9F27; }
+
+  .news-row {
+    padding: 14px 18px; border-bottom: 1px solid var(--color-border-tertiary); cursor: pointer; transition: background 0.15s;
+  }
+  .news-row:hover { background: var(--color-background-secondary); }
+  .news-row.active { background: #f0f7fc; border-left: 3px solid #378ADD; }
+  .dark .news-row.active { background: #1e3a5f; border-left: 3px solid #60a5fa; }
+  
+  .nr-top { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 6px; }
+  .nr-score {
+    font-size: 13px; font-weight: 700; padding: 4px 8px; border-radius: 6px; flex-shrink: 0; min-width: 30px; text-align: center;
+  }
+  .score-green { background: #EAF3DE; color: #27500A; }
+  .score-blue { background: #E6F1FB; color: #0C447C; }
+  .score-amber { background: #FAEEDA; color: #633806; }
+  .score-gray { background: #F1EFE8; color: #444441; }
+  .nr-title { font-size: 14px; font-weight: 600; color: var(--color-text-primary); line-height: 1.4; }
+  .nr-meta { font-size: 12px; color: var(--color-text-tertiary); margin-bottom: 4px; }
+  .nr-loc { font-size: 12px; color: var(--color-text-secondary); }
+
+  /* Şirket zaman çizelgesi (aylık eksen) */
+  .tl-gridline {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0.5px;
+    background: var(--color-border-tertiary);
+    pointer-events: none;
+  }
+  .tl-now-line {
+    position: absolute;
+    top: -8px;
+    bottom: -8px;
+    width: 1px;
+    background: #378ADD;
+    opacity: 0.5;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .tl-evt {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 26px;
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    padding: 0 6px;
+    font-size: 10px;
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+    z-index: 2;
+    text-align: left;
+    border-width: 0.5px;
+    border-style: solid;
+  }
+  .tl-evt-relocation { background: #E6F1FB; color: #0C447C; border-color: #85B7EB; }
+  .tl-evt-new_plant { background: #EEEDFE; color: #3C3489; border-color: #AFA9EC; }
+  .tl-evt-expansion { background: #EAF3DE; color: #27500A; border-color: #97C459; }
+  .tl-evt-tender { background: #FAEEDA; color: #633806; border-color: #EF9F27; }
+  .tl-evt-closure { background: #FCEBEB; color: #791F1F; border-color: #F09595; }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+  }
+  
+  body {
+    font-family: 'Inter', system-ui, Avenir, Helvetica, Arial, sans-serif;
+    background-color: var(--color-background-tertiary);
+    color: var(--color-text-primary);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+}
+
+@layer components {
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-primary);
+    border-radius: 10px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-text-tertiary);
+  }
+}
+
+@layer utilities {
+  @keyframes shrink {
+    from { width: 100%; }
+    to { width: 0%; }
+  }
+
+  .animate-shrink {
+    animation-name: shrink;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+  }
+}

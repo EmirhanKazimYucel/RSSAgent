@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>BIOS — Şirket zaman çizelgesi (statik örnek)</title>
+  <!-- Canlı sürüm: frontend → Zaman çizelgesi sekmesi. İsterler: doc/zaman-cizelgesi-isterleri.txt -->
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.wrap { background: var(--color-background-tertiary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); overflow: hidden; font-size: 13px; }
+.topbar { display: flex; align-items: center; gap: 8px; padding: 9px 14px; background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.logo { font-size: 13px; font-weight: 500; color: var(--color-text-primary); white-space: nowrap; }
+.logo span { color: #185FA5; }
+.search-wrap { flex: 1; position: relative; }
+.search-wrap input { width: 100%; padding: 5px 10px 5px 26px; font-size: 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); }
+.si { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); width: 13px; height: 13px; color: var(--color-text-tertiary); pointer-events: none; }
+.view-tabs { display: flex; border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); }
+.vtab { padding: 7px 16px; font-size: 12px; color: var(--color-text-secondary); cursor: pointer; border-bottom: 2px solid transparent; user-select: none; white-space: nowrap; }
+.vtab.active { color: #185FA5; border-bottom-color: #185FA5; }
+.body { display: grid; grid-template-columns: 1fr 272px; min-height: 560px; }
+.timeline-area { background: var(--color-background-primary); overflow-x: auto; padding: 0; }
+.tl-header { display: flex; align-items: center; gap: 0; border-bottom: 0.5px solid var(--color-border-tertiary); padding: 8px 16px; background: var(--color-background-secondary); position: sticky; top: 0; z-index: 2; }
+.tl-company-col { width: 130px; flex-shrink: 0; font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; }
+.tl-months { flex: 1; display: grid; grid-template-columns: repeat(14, 1fr); }
+.tl-month { font-size: 10px; color: var(--color-text-tertiary); text-align: center; padding: 0 2px; }
+.tl-month.now { color: #185FA5; font-weight: 500; }
+.tl-rows { padding: 8px 0; }
+.tl-row { display: flex; align-items: center; gap: 0; padding: 6px 16px; border-bottom: 0.5px solid var(--color-border-tertiary); min-height: 52px; cursor: pointer; transition: background 0.1s; }
+.tl-row:last-child { border-bottom: none; }
+.tl-row:hover { background: var(--color-background-secondary); }
+.tl-row.selected { background: #E6F1FB; }
+.company-cell { width: 130px; flex-shrink: 0; }
+.company-name { font-size: 12px; font-weight: 500; color: var(--color-text-primary); }
+.company-sector { font-size: 10px; color: var(--color-text-tertiary); margin-top: 1px; }
+.company-count { font-size: 10px; color: var(--color-text-secondary); margin-top: 2px; }
+.tl-events { flex: 1; display: grid; grid-template-columns: repeat(14, 1fr); align-items: center; position: relative; height: 36px; }
+.tl-gridline { position: absolute; top: 0; bottom: 0; width: 0.5px; background: var(--color-border-tertiary); pointer-events: none; }
+.tl-now-line { position: absolute; top: -8px; bottom: -8px; width: 1px; background: #378ADD; opacity: 0.5; pointer-events: none; z-index: 1; }
+.evt { position: absolute; height: 26px; border-radius: 5px; display: flex; align-items: center; padding: 0 6px; font-size: 10px; font-weight: 500; white-space: nowrap; overflow: hidden; cursor: pointer; transition: opacity 0.12s; z-index: 2; user-select: none; }
+.evt:hover { opacity: 0.85; }
+.evt-relocation { background: #E6F1FB; color: #0C447C; border: 0.5px solid #85B7EB; }
+.evt-new_plant  { background: #EEEDFE; color: #3C3489; border: 0.5px solid #AFA9EC; }
+.evt-expansion  { background: #EAF3DE; color: #27500A; border: 0.5px solid #97C459; }
+.evt-tender     { background: #FAEEDA; color: #633806; border: 0.5px solid #EF9F27; }
+.evt-closure    { background: #FCEBEB; color: #791F1F; border: 0.5px solid #F09595; }
+.score-dot { width: 16px; height: 16px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 8px; font-weight: 500; flex-shrink: 0; margin-right: 3px; }
+.sd-green { background: #EAF3DE; color: #27500A; }
+.sd-blue  { background: #E6F1FB; color: #0C447C; }
+.sd-amber { background: #FAEEDA; color: #633806; }
+.sd-gray  { background: #F1EFE8; color: #444441; }
+.sidebar { background: var(--color-background-primary); border-left: 0.5px solid var(--color-border-tertiary); display: flex; flex-direction: column; }
+.sb-top { padding: 10px 12px; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.sb-label { font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.filter-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.fpill { font-size: 10px; padding: 2px 7px; border-radius: 10px; cursor: pointer; border: 0.5px solid transparent; user-select: none; }
+.fpill.active { border-color: var(--color-border-secondary); }
+.fp-all { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+.fp-all.active { background: #E6F1FB; color: #0C447C; }
+.fp-relocation { background: #E6F1FB; color: #0C447C; }
+.fp-new_plant  { background: #EEEDFE; color: #3C3489; }
+.fp-expansion  { background: #EAF3DE; color: #27500A; }
+.fp-tender     { background: #FAEEDA; color: #633806; }
+.fp-closure    { background: #FCEBEB; color: #791F1F; }
+.detail-area { flex: 1; padding: 12px; overflow-y: auto; }
+.detail-placeholder { color: var(--color-text-tertiary); font-size: 12px; text-align: center; padding: 32px 0; line-height: 1.6; }
+.detail-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 8px; line-height: 1.4; }
+.det-score-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.det-score-box { width: 36px; height: 36px; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 500; flex-shrink: 0; }
+.det-lbl { font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin: 8px 0 3px; }
+.det-text { font-size: 12px; color: var(--color-text-primary); line-height: 1.6; }
+.det-row { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.det-row:last-child { border-bottom: none; }
+.det-row-l { font-size: 11px; color: var(--color-text-secondary); }
+.det-row-r { font-size: 11px; color: var(--color-text-primary); text-align: right; max-width: 150px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.action-btn { width: 100%; padding: 7px; font-size: 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: transparent; color: var(--color-text-primary); cursor: pointer; margin-top: 6px; }
+.action-btn:hover { background: var(--color-background-secondary); }
+.action-btn.primary { background: #185FA5; color: #fff; border-color: #185FA5; }
+.action-btn.primary:hover { background: #0C447C; }
+.tl-legend { display: flex; gap: 10px; flex-wrap: wrap; padding: 6px 16px 8px; border-top: 0.5px solid var(--color-border-tertiary); background: var(--color-background-secondary); }
+.leg-item { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--color-text-secondary); }
+.leg-swatch { width: 10px; height: 10px; border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<h2 class="sr-only">Şirket bazlı zaman çizelgesi — her şirketin endüstriyel olayları aylık eksende gösteriliyor</h2>
+
+<div class="wrap">
+  <div class="topbar">
+    <div class="logo"><span>BIOS</span> Haber Ajanı</div>
+    <div class="search-wrap">
+      <svg class="si" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="4"/><line x1="9.5" y1="9.5" x2="14" y2="14"/></svg>
+      <input type="text" placeholder="Şirket veya olay ara..." oninput="doSearch(this.value)" />
+    </div>
+    <span style="font-size:11px;color:var(--color-text-tertiary);white-space:nowrap">Son: 14:32</span>
+    <button style="font-size:11px;padding:5px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer">Yenile</button>
+  </div>
+
+  <div class="view-tabs">
+    <span class="vtab" onclick="switchTab('list')">Liste görünümü</span>
+    <span class="vtab" onclick="switchTab('map')">Harita görünümü</span>
+    <span class="vtab active">Zaman çizelgesi</span>
+  </div>
+
+  <div class="body">
+    <div class="timeline-area">
+      <div class="tl-header">
+        <div class="tl-company-col">Şirket</div>
+        <div class="tl-months" id="month-headers"></div>
+      </div>
+      <div class="tl-rows" id="tl-rows"></div>
+      <div class="tl-legend">
+        <div class="leg-item"><div class="leg-swatch" style="background:#E6F1FB;border:0.5px solid #85B7EB"></div>Taşıma</div>
+        <div class="leg-item"><div class="leg-swatch" style="background:#EEEDFE;border:0.5px solid #AFA9EC"></div>Yeni tesis</div>
+        <div class="leg-item"><div class="leg-swatch" style="background:#EAF3DE;border:0.5px solid #97C459"></div>Genişleme</div>
+        <div class="leg-item"><div class="leg-swatch" style="background:#FAEEDA;border:0.5px solid #EF9F27"></div>İhale</div>
+        <div class="leg-item"><div class="leg-swatch" style="background:#FCEBEB;border:0.5px solid #F09595"></div>Kapanış</div>
+        <div class="leg-item" style="margin-left:4px">
+          <svg width="14" height="8"><line x1="0" y1="4" x2="14" y2="4" stroke="#378ADD" stroke-width="1" opacity="0.6"/></svg>
+          Bugün
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar">
+      <div class="sb-top">
+        <div class="sb-label">Filtrele</div>
+        <div class="filter-pills">
+          <span class="fpill fp-all active" onclick="fpFilter(this,'all')">Tümü</span>
+          <span class="fpill fp-relocation" onclick="fpFilter(this,'relocation')">Taşıma</span>
+          <span class="fpill fp-new_plant" onclick="fpFilter(this,'new_plant')">Yeni tesis</span>
+          <span class="fpill fp-expansion" onclick="fpFilter(this,'expansion')">Genişleme</span>
+          <span class="fpill fp-tender" onclick="fpFilter(this,'tender')">İhale</span>
+          <span class="fpill fp-closure" onclick="fpFilter(this,'closure')">Kapanış</span>
+        </div>
+        <div style="display:flex;gap:4px">
+          <select style="flex:1;padding:4px 6px;font-size:11px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-secondary);color:var(--color-text-primary)" onchange="sortRows(this.value)">
+            <option value="score">Skora göre sırala</option>
+            <option value="name">Şirkete göre</option>
+            <option value="count">Olay sayısına göre</option>
+          </select>
+        </div>
+      </div>
+      <div class="detail-area" id="detail-area">
+        <div class="detail-placeholder">Detay görmek için<br>bir olaya tıklayın</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const AX_LABELS = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+const NOW = new Date();
+const MONTHS = [];
+let NOW_IDX = 6;
+for (let i = -6; i <= 7; i++) {
+  const d = new Date(NOW.getFullYear(), NOW.getMonth() + i, 1);
+  MONTHS.push(AX_LABELS[d.getMonth()] + ' ' + String(d.getFullYear()).slice(-2));
+}
+for (let i = 0; i < 14; i++) {
+  const d = new Date(NOW.getFullYear(), NOW.getMonth() + i - 6, 1);
+  if (d.getFullYear() === NOW.getFullYear() && d.getMonth() === NOW.getMonth()) NOW_IDX = i;
+}
+const COL_W = 100 / 14;
+
+function sendPrompt(msg) {
+  if (typeof console !== 'undefined' && console.info) console.info('[BIOS demo]', msg);
+}
+
+const events = [
+  { id:0, company:'BMW AG', sector:'Otomotiv', type:'relocation', typeLabel:'Taşıma', score:99, scoreClass:'sd-green', detClass:'score-green', colStart:4, colSpan:3, label:'Münih→Debrecen', summary:'BMW, Münih üretim hattını Macaristan Debrecen tesisine taşıyor. Süreç 2026 Q1'de tamamlanacak.', from:'Münih, DE', to:'Debrecen, HU', sector:'Otomotiv', time:'2025 Mar – 2026 Q1', trust:'Reuters (0.85)', action:'Yüksek Fırsat' },
+  { id:1, company:'BMW AG', sector:'Otomotiv', type:'expansion', typeLabel:'Genişleme', score:72, scoreClass:'sd-blue', detClass:'score-blue', colStart:1, colSpan:2, label:'Leipzig AR-GE +20%', summary:'BMW, Leipzig AR-GE merkezini yüzde 20 kapasiteyle genişletti.', from:'—', to:'Leipzig, DE', sector:'Otomotiv', time:'2024 Ara', trust:'Handelsblatt (0.85)', action:'İzlenecek' },
+  { id:2, company:'BASF SE', sector:'Kimya', type:'new_plant', typeLabel:'Yeni Tesis', score:84, scoreClass:'sd-green', detClass:'score-green', colStart:5, colSpan:4, label:'Leipzig yeni tesis', summary:'BASF, Leipzig\'de 400M€ yatırımla yeni kimya tesisi kuruyor. 2027\'de üretime başlanacak.', from:'—', to:'Leipzig, DE', sector:'Kimya', time:'2025 Nis – 2027', trust:'Handelsblatt (0.85)', action:'Yüksek Fırsat' },
+  { id:3, company:'Siemens AG', sector:'Otomasyon', type:'expansion', typeLabel:'Genişleme', score:71, scoreClass:'sd-blue', detClass:'score-blue', colStart:3, colSpan:3, label:'Erlangen +30% kapasite', summary:'Siemens, Erlangen AR-GE merkezini yüzde 30 kapasite artışıyla genişletiyor.', from:'—', to:'Erlangen, DE', sector:'Otomasyon', time:'2025 Şub – Q4', trust:'IndustryWeek (0.70)', action:'İzlenecek' },
+  { id:4, company:'Siemens AG', sector:'Otomasyon', type:'tender', typeLabel:'İhale', score:58, scoreClass:'sd-amber', detClass:'score-amber', colStart:7, colSpan:2, label:'Dijital fabrika ihalesi', summary:'Siemens, dijital fabrika altyapısı için uluslararası ihale açtı.', from:'—', to:'Münih, DE', sector:'Otomasyon', time:'2025 Haz – Tem', trust:'IndustryWeek (0.70)', action:'Şartlı İlgi' },
+  { id:5, company:'Renault SA', sector:'Otomotiv', type:'tender', typeLabel:'İhale', score:55, scoreClass:'sd-amber', detClass:'score-amber', colStart:5, colSpan:2, label:'Lyon otomasyon ihalesi', summary:'Renault, Lyon montaj hattı için otomasyon ekipmanı ihalesi açtı. Son teklif: Haz 2025.', from:'—', to:'Lyon, FR', sector:'Otomotiv', time:'2025 Nis – Haz', trust:'IndustryWeek (0.70)', action:'Şartlı İlgi' },
+  { id:6, company:'Renault SA', sector:'Otomotiv', type:'relocation', typeLabel:'Taşıma', score:78, scoreClass:'sd-blue', detClass:'score-blue', colStart:9, colSpan:3, label:'Douai→Maubeuge taşıma', summary:'Renault, Douai\'deki EV hattını Maubeuge\'ye taşımayı planlıyor.', from:'Douai, FR', to:'Maubeuge, FR', sector:'Otomotiv', time:'2025 Ağu – Eki', trust:'Reuters (0.85)', action:'İzlenecek' },
+  { id:7, company:'Ford Motor', sector:'Otomotiv', type:'closure', typeLabel:'Kapanış', score:28, scoreClass:'sd-gray', detClass:'score-gray', colStart:4, colSpan:2, label:'Valencia kapanış', summary:'Ford, Valencia fabrikasını yeniden yapılanma kapsamında kalıcı kapatıyor.', from:'Valencia, ES', to:'—', sector:'Otomotiv', time:'2025 Mar – Nis', trust:'Reuters (0.85)', action:'Düşük Alaka' },
+  { id:8, company:'Ford Motor', sector:'Otomotiv', type:'relocation', typeLabel:'Taşıma', score:65, scoreClass:'sd-blue', detClass:'score-blue', colStart:8, colSpan:3, label:'Köln→Craiova hat taşıma', summary:'Ford, Köln\'deki üretim hattını Romanya\'nın Craiova tesisine kaydırıyor.', from:'Köln, DE', to:'Craiova, RO', sector:'Otomotiv', time:'2025 Tem – Eyl', trust:'Handelsblatt (0.85)', action:'İzlenecek' },
+  { id:9, company:'Bosch GmbH', sector:'Teknoloji', type:'expansion', typeLabel:'Genişleme', score:76, scoreClass:'sd-blue', detClass:'score-blue', colStart:2, colSpan:4, label:'Stuttgart sensör hattı', summary:'Bosch, Stuttgart\'ta sensör üretim kapasitesini yüzde 40 artırıyor.', from:'—', to:'Stuttgart, DE', sector:'Teknoloji', time:'2025 Oca – Nis', trust:'IndustryWeek (0.70)', action:'İzlenecek' },
+  { id:10, company:'Bosch GmbH', sector:'Teknoloji', type:'new_plant', typeLabel:'Yeni Tesis', score:88, scoreClass:'sd-green', detClass:'score-green', colStart:10, colSpan:4, label:'Wroclaw yeni tesis', summary:'Bosch, Polonya\'nın Wroclaw kentinde EV bileşen fabrikası kuracak.', from:'—', to:'Wroclaw, PL', sector:'Teknoloji', time:'2025 Eyl – 2026', trust:'Reuters (0.85)', action:'Yüksek Fırsat' },
+];
+
+const companies = [
+  { name:'BMW AG', sector:'Otomotiv' },
+  { name:'BASF SE', sector:'Kimya' },
+  { name:'Siemens AG', sector:'Otomasyon' },
+  { name:'Renault SA', sector:'Otomotiv' },
+  { name:'Ford Motor', sector:'Otomotiv' },
+  { name:'Bosch GmbH', sector:'Teknoloji' },
+];
+
+let activeFilter = 'all';
+let selectedEvt = null;
+
+function render() {
+  const hdr = document.getElementById('month-headers');
+  hdr.innerHTML = MONTHS.map((m,i) =>
+    `<div class="tl-month${i===NOW_IDX?' now':''}">${m}</div>`
+  ).join('');
+
+  const rows = document.getElementById('tl-rows');
+  rows.innerHTML = '';
+
+  companies.forEach((co, ci) => {
+    const coEvents = events.filter(e => e.company === co.name && (activeFilter === 'all' || e.type === activeFilter));
+    const maxScore = coEvents.length ? Math.max(...coEvents.map(e=>e.score)) : 0;
+    const sdCls = maxScore >= 80 ? 'sd-green' : maxScore >= 65 ? 'sd-blue' : maxScore >= 50 ? 'sd-amber' : 'sd-gray';
+
+    const row = document.createElement('div');
+    row.className = 'tl-row' + (selectedEvt && coEvents.find(e=>e.id===selectedEvt) ? ' selected' : '');
+    row.id = 'row-' + ci;
+
+    const compCell = document.createElement('div');
+    compCell.className = 'company-cell';
+    compCell.innerHTML = `<div class="company-name">${co.name}</div><div class="company-sector">${co.sector}</div><div class="company-count">${coEvents.length} olay</div>`;
+
+    const evtArea = document.createElement('div');
+    evtArea.className = 'tl-events';
+    evtArea.style.position = 'relative';
+
+    for (let i = 0; i < 14; i++) {
+      const gl = document.createElement('div');
+      gl.className = 'tl-gridline';
+      gl.style.left = (i * COL_W) + '%';
+      evtArea.appendChild(gl);
+    }
+    const nl = document.createElement('div');
+    nl.className = 'tl-now-line';
+    nl.style.left = (NOW_IDX * COL_W) + '%';
+    evtArea.appendChild(nl);
+
+    coEvents.forEach(evt => {
+      const el = document.createElement('div');
+      el.className = `evt evt-${evt.type}${selectedEvt===evt.id ? ' selected' : ''}`;
+      el.style.left = (evt.colStart * COL_W) + '%';
+      el.style.width = (evt.colSpan * COL_W - 1) + '%';
+      el.innerHTML = `<div class="score-dot ${evt.scoreClass}">${evt.score}</div>${evt.label}`;
+      el.onclick = (e) => { e.stopPropagation(); selectEvt(evt.id); };
+      evtArea.appendChild(el);
+    });
+
+    row.appendChild(compCell);
+    row.appendChild(evtArea);
+    rows.appendChild(row);
+  });
+}
+
+function selectEvt(id) {
+  selectedEvt = id;
+  render();
+  const evt = events.find(e => e.id === id);
+  if (!evt) return;
+  const scoreColors = { 'sd-green':'#27500A', 'sd-blue':'#0C447C', 'sd-amber':'#633806', 'sd-gray':'#444441' };
+  const scoreBgs   = { 'sd-green':'#EAF3DE', 'sd-blue':'#E6F1FB', 'sd-amber':'#FAEEDA', 'sd-gray':'#F1EFE8' };
+  const typeLabels = { relocation:'taşıma', new_plant:'yeni tesis', expansion:'genişleme', tender:'ihale', closure:'kapanış' };
+  document.getElementById('detail-area').innerHTML = `
+    <div class="detail-title">${evt.company} — ${evt.label}</div>
+    <div class="det-score-row">
+      <div class="det-score-box" style="background:${scoreBgs[evt.scoreClass]};color:${scoreColors[evt.scoreClass]}">${evt.score}</div>
+      <div>
+        <div style="font-size:11px;color:${scoreColors[evt.scoreClass]};font-weight:500">${evt.action}</div>
+        <div style="font-size:10px;color:var(--color-text-tertiary)">BIOS-Fit skoru</div>
+      </div>
+    </div>
+    <div class="det-lbl">Özet</div>
+    <div class="det-text">${evt.summary}</div>
+    <div class="det-lbl">Çıkarılan bilgiler</div>
+    <div>
+      <div class="det-row"><span class="det-row-l">Olay tipi</span><span class="det-row-r"><span class="fpill fp-${evt.type}" style="font-size:10px;padding:1px 6px;border-radius:10px">${typeLabels[evt.type]}</span></span></div>
+      <div class="det-row"><span class="det-row-l">Nereden</span><span class="det-row-r">${evt.from}</span></div>
+      <div class="det-row"><span class="det-row-l">Nereye</span><span class="det-row-r">${evt.to}</span></div>
+      <div class="det-row"><span class="det-row-l">Sektör</span><span class="det-row-r">${evt.sector}</span></div>
+      <div class="det-row"><span class="det-row-l">Zaman</span><span class="det-row-r">${evt.time}</span></div>
+      <div class="det-row"><span class="det-row-l">Kaynak güveni</span><span class="det-row-r">${evt.trust}</span></div>
+    </div>
+    <button class="action-btn primary" style="margin-top:10px">Kaynağa git</button>
+    <button class="action-btn" onclick="sendPrompt('${evt.company} için satış dokümanı hazırla ↗')">Satış dokümanı hazırla ↗</button>
+  `;
+}
+
+function fpFilter(el, tag) {
+  document.querySelectorAll('.fpill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  activeFilter = tag;
+  render();
+}
+
+function sortRows(by) {
+  if (by === 'score') companies.sort((a,b) => {
+    const sa = Math.max(...events.filter(e=>e.company===a.name).map(e=>e.score), 0);
+    const sb = Math.max(...events.filter(e=>e.company===b.name).map(e=>e.score), 0);
+    return sb - sa;
+  });
+  if (by === 'name') companies.sort((a,b) => a.name.localeCompare(b.name));
+  if (by === 'count') companies.sort((a,b) => events.filter(e=>e.company===b.name).length - events.filter(e=>e.company===a.name).length);
+  render();
+}
+
+function doSearch(v) {
+  const q = v.toLowerCase();
+  companies.forEach((co, ci) => {
+    const row = document.getElementById('row-' + ci);
+    if (!row) return;
+    const match = co.name.toLowerCase().includes(q) || co.sector.toLowerCase().includes(q) ||
+      events.filter(e=>e.company===co.name).some(e=>e.label.toLowerCase().includes(q));
+    row.style.opacity = (!q || match) ? '1' : '0.3';
+  });
+}
+
+function switchTab(view) {
+  sendPrompt('Sekme: ' + view + ' — ana uygulama React/Vite içinde.');
+}
+
+render();
+</script>
+</body>
+</html>

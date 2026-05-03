@@ -1,0 +1,384 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.app { font-size: 13px; background: var(--color-background-tertiary); border-radius: var(--border-radius-lg); border: 0.5px solid var(--color-border-tertiary); overflow: hidden; min-height: 640px; }
+.topbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--color-background-primary); border-bottom: 0.5px solid var(--color-border-tertiary); }
+.logo { font-size: 13px; font-weight: 500; color: var(--color-text-primary); white-space: nowrap; }
+.logo span { color: #185FA5; }
+.search-wrap { flex: 1; position: relative; }
+.search-wrap input { width: 100%; padding: 6px 10px 6px 28px; font-size: 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); }
+.search-icon { position: absolute; left: 8px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--color-text-tertiary); pointer-events: none; }
+.topbar-meta { font-size: 11px; color: var(--color-text-tertiary); white-space: nowrap; }
+.refresh-btn { font-size: 11px; padding: 5px 10px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); cursor: pointer; white-space: nowrap; }
+.refresh-btn:hover { background: var(--color-background-secondary); }
+.body { display: grid; grid-template-columns: 200px 1fr; min-height: 590px; }
+.sidebar { background: var(--color-background-primary); border-right: 0.5px solid var(--color-border-tertiary); padding: 12px; display: flex; flex-direction: column; gap: 14px; }
+.sidebar-section { }
+.sidebar-label { font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.add-rss { width: 100%; padding: 6px 10px; font-size: 12px; border: 0.5px dashed var(--color-border-secondary); border-radius: var(--border-radius-md); background: transparent; color: var(--color-text-secondary); cursor: pointer; text-align: left; }
+.add-rss:hover { background: var(--color-background-secondary); }
+.rss-item { display: flex; align-items: center; gap: 6px; padding: 5px 6px; border-radius: var(--border-radius-md); cursor: pointer; }
+.rss-item:hover { background: var(--color-background-secondary); }
+.rss-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.rss-dot.ok { background: #639922; }
+.rss-dot.err { background: #E24B4A; }
+.rss-name { flex: 1; font-size: 12px; color: var(--color-text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rss-del { font-size: 14px; color: var(--color-text-tertiary); opacity: 0; cursor: pointer; }
+.rss-item:hover .rss-del { opacity: 1; }
+.filter-row { display: flex; flex-direction: column; gap: 4px; }
+.filter-select { width: 100%; padding: 5px 7px; font-size: 12px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); }
+.filter-label { font-size: 11px; color: var(--color-text-secondary); }
+.main { display: flex; flex-direction: column; }
+.filter-bar { display: flex; gap: 6px; padding: 8px 12px; border-bottom: 0.5px solid var(--color-border-tertiary); background: var(--color-background-primary); flex-wrap: wrap; }
+.tag-pill { font-size: 11px; padding: 3px 9px; border-radius: 12px; cursor: pointer; border: 0.5px solid transparent; user-select: none; }
+.tag-pill.active { border-color: var(--color-border-secondary); }
+.tag-all { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+.tag-all.active { background: #E6F1FB; color: #0C447C; border-color: #85B7EB; }
+.tag-relocation { background: #E6F1FB; color: #0C447C; }
+.tag-relocation.active { border-color: #378ADD; }
+.tag-closure { background: #FCEBEB; color: #791F1F; }
+.tag-closure.active { border-color: #E24B4A; }
+.tag-expansion { background: #EAF3DE; color: #27500A; }
+.tag-expansion.active { border-color: #639922; }
+.tag-new_plant { background: #EEEDFE; color: #3C3489; }
+.tag-new_plant.active { border-color: #7F77DD; }
+.tag-tender { background: #FAEEDA; color: #633806; }
+.tag-tender.active { border-color: #EF9F27; }
+.news-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.news-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 10px 12px; cursor: pointer; transition: border-color 0.15s; }
+.news-card:hover { border-color: var(--color-border-secondary); }
+.news-card.selected { border-color: #378ADD; border-width: 1px; }
+.card-top { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 5px; }
+.card-score { width: 32px; height: 32px; border-radius: var(--border-radius-md); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; }
+.score-green { background: #EAF3DE; color: #27500A; }
+.score-blue { background: #E6F1FB; color: #0C447C; }
+.score-amber { background: #FAEEDA; color: #633806; }
+.score-gray { background: #F1EFE8; color: #444441; }
+.card-info { flex: 1; min-width: 0; }
+.card-title { font-size: 13px; font-weight: 500; color: var(--color-text-primary); line-height: 1.4; margin-bottom: 3px; }
+.card-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.card-source { font-size: 11px; color: var(--color-text-tertiary); }
+.card-date { font-size: 11px; color: var(--color-text-tertiary); }
+.card-summary { font-size: 12px; color: var(--color-text-secondary); line-height: 1.5; margin-top: 5px; }
+.card-loc { font-size: 11px; color: var(--color-text-secondary); margin-top: 4px; }
+.loc-arrow { color: var(--color-text-tertiary); margin: 0 3px; }
+.detail-panel { background: var(--color-background-primary); border-left: 0.5px solid var(--color-border-tertiary); width: 300px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.detail-title { font-size: 14px; font-weight: 500; color: var(--color-text-primary); line-height: 1.4; }
+.detail-score-row { display: flex; align-items: center; gap: 8px; }
+.detail-score-big { font-size: 22px; font-weight: 500; }
+.detail-score-lbl { font-size: 11px; color: var(--color-text-secondary); }
+.detail-section { }
+.detail-section-lbl { font-size: 10px; font-weight: 500; color: var(--color-text-tertiary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.detail-text { font-size: 12px; color: var(--color-text-primary); line-height: 1.6; }
+.detail-row { display: flex; justify-content: space-between; align-items: baseline; padding: 3px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.detail-row:last-child { border-bottom: none; }
+.detail-row-lbl { font-size: 11px; color: var(--color-text-secondary); }
+.detail-row-val { font-size: 12px; color: var(--color-text-primary); text-align: right; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.action-btn { width: 100%; padding: 7px; font-size: 12px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: transparent; color: var(--color-text-primary); cursor: pointer; }
+.action-btn.primary { background: #185FA5; color: #fff; border-color: #185FA5; }
+.action-btn:hover { background: var(--color-background-secondary); }
+.action-btn.primary:hover { background: #0C447C; }
+.confidence-bar-wrap { height: 4px; background: var(--color-background-tertiary); border-radius: 2px; margin-top: 4px; }
+.confidence-bar { height: 4px; border-radius: 2px; }
+.main-cols { display: flex; flex: 1; overflow: hidden; }
+.cards-col { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+.annotation { position: relative; }
+.ann-line { position: absolute; right: -32px; top: 50%; width: 28px; border-top: 1px dashed #378ADD; }
+.ann-text { position: absolute; right: -140px; top: 50%; transform: translateY(-50%); font-size: 10px; color: #185FA5; width: 100px; line-height: 1.4; }
+.view-tabs { display: flex; gap: 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.view-tab { padding: 7px 14px; font-size: 12px; color: var(--color-text-secondary); cursor: pointer; border-bottom: 2px solid transparent; }
+.view-tab.active { color: #185FA5; border-bottom-color: #185FA5; }
+.empty-state { padding: 32px; text-align: center; color: var(--color-text-tertiary); font-size: 12px; }
+</style>
+
+<h2 class="sr-only">Avrupa Endüstriyel Haber Tarama Ajanı — arayüz mockup'ı, ana ekran ve detay paneli</h2>
+
+<div class="app">
+  <div class="topbar">
+    <div class="logo"><span>BIOS</span> Haber Ajanı</div>
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="4"/><line x1="9.5" y1="9.5" x2="14" y2="14"/></svg>
+      <input type="text" placeholder="Haber, şirket veya lokasyon ara..." oninput="doSearch(this.value)" />
+    </div>
+    <span class="topbar-meta">Son güncelleme: 14:32</span>
+    <button class="refresh-btn" onclick="showRefreshing()">Yenile</button>
+  </div>
+
+  <div class="body">
+    <div class="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-label">RSS Kaynakları</div>
+        <button class="add-rss" onclick="showAddRss()">+ Yeni RSS Ekle</button>
+        <div style="margin-top:6px;display:flex;flex-direction:column;gap:2px" id="rss-list">
+          <div class="rss-item">
+            <div class="rss-dot ok"></div>
+            <span class="rss-name">Reuters Business</span>
+            <span class="rss-del" onclick="removeRss(this)">×</span>
+          </div>
+          <div class="rss-item">
+            <div class="rss-dot ok"></div>
+            <span class="rss-name">Handelsblatt EN</span>
+            <span class="rss-del" onclick="removeRss(this)">×</span>
+          </div>
+          <div class="rss-item">
+            <div class="rss-dot ok"></div>
+            <span class="rss-name">IndustryWeek</span>
+            <span class="rss-del" onclick="removeRss(this)">×</span>
+          </div>
+          <div class="rss-item">
+            <div class="rss-dot err"></div>
+            <span class="rss-name" style="color:var(--color-text-danger,#A32D2D)">Just-Auto</span>
+            <span class="rss-del" onclick="removeRss(this)">×</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Filtrele</div>
+        <div class="filter-row">
+          <span class="filter-label">Min. skor</span>
+          <input type="range" min="0" max="100" value="0" step="1" oninput="updateMinScore(this.value)" style="width:100%" />
+          <span style="font-size:11px;color:var(--color-text-tertiary)" id="score-val">0 ve üzeri</span>
+        </div>
+        <div class="filter-row" style="margin-top:6px">
+          <span class="filter-label">Tarih aralığı</span>
+          <select class="filter-select" onchange="applyFilter()">
+            <option>Son 24 saat</option>
+            <option>Son 7 gün</option>
+            <option>Son 30 gün</option>
+            <option>Tümü</option>
+          </select>
+        </div>
+        <div class="filter-row" style="margin-top:4px">
+          <span class="filter-label">Kaynak</span>
+          <select class="filter-select">
+            <option>Tüm kaynaklar</option>
+            <option>Reuters Business</option>
+            <option>Handelsblatt EN</option>
+            <option>IndustryWeek</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sidebar-section" style="margin-top:auto">
+        <div style="font-size:11px;color:var(--color-text-tertiary);line-height:1.5">
+          <div style="display:flex;justify-content:space-between"><span>Toplam haber</span><span style="color:var(--color-text-primary);font-weight:500" id="total-count">12</span></div>
+          <div style="display:flex;justify-content:space-between;margin-top:2px"><span>Yüksek fırsat</span><span style="color:#27500A;font-weight:500">3</span></div>
+          <div style="display:flex;justify-content:space-between;margin-top:2px"><span>İzlenecek</span><span style="color:#0C447C;font-weight:500">4</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="filter-bar">
+        <span class="tag-pill tag-all active" onclick="filterTag(this,'all')">Tümü</span>
+        <span class="tag-pill tag-relocation" onclick="filterTag(this,'relocation')">Taşıma</span>
+        <span class="tag-pill tag-closure" onclick="filterTag(this,'closure')">Kapanış</span>
+        <span class="tag-pill tag-expansion" onclick="filterTag(this,'expansion')">Genişleme</span>
+        <span class="tag-pill tag-new_plant" onclick="filterTag(this,'new_plant')">Yeni Tesis</span>
+        <span class="tag-pill tag-tender" onclick="filterTag(this,'tender')">İhale</span>
+      </div>
+      <div class="view-tabs">
+        <span class="view-tab active">Liste görünümü</span>
+        <span class="view-tab" onclick="sendPrompt('Haber akışında harita görünümünü nasıl ekleyebilirim?')">Harita görünümü ↗</span>
+        <span class="view-tab" onclick="sendPrompt('Şirket bazlı zaman çizelgesi nasıl gösterilir?')">Zaman çizelgesi ↗</span>
+      </div>
+      <div class="main-cols">
+        <div class="cards-col">
+          <div class="news-list" id="news-list">
+
+            <div class="news-card selected" onclick="selectCard(this, 0)">
+              <div class="card-top">
+                <div class="card-score score-green">99</div>
+                <div class="card-info">
+                  <div class="card-title">BMW transfers Munich production line to Debrecen plant</div>
+                  <div class="card-meta">
+                    <span class="card-source">Reuters</span>
+                    <span style="color:var(--color-border-primary)">·</span>
+                    <span class="card-date">2 May 2025</span>
+                    <span class="tag-pill tag-relocation" style="padding:1px 6px;font-size:10px">taşıma</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card-summary">BMW, Münih'teki otomotiv üretim hattını Macaristan'ın Debrecen tesisine taşıma kararı aldı. Süreç 2026'nın ilk çeyreğinde tamamlanacak.</div>
+              <div class="card-loc">Münih, Almanya <span class="loc-arrow">→</span> Debrecen, Macaristan</div>
+            </div>
+
+            <div class="news-card" onclick="selectCard(this, 1)">
+              <div class="card-top">
+                <div class="card-score score-green">84</div>
+                <div class="card-info">
+                  <div class="card-title">BASF announces new chemical plant in Leipzig</div>
+                  <div class="card-meta">
+                    <span class="card-source">Handelsblatt</span>
+                    <span style="color:var(--color-border-primary)">·</span>
+                    <span class="card-date">1 May 2025</span>
+                    <span class="tag-pill tag-new_plant" style="padding:1px 6px;font-size:10px">yeni tesis</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card-summary">BASF, Leipzig'de 400 milyon Euro yatırımla yeni bir kimya üretim tesisi kuracağını açıkladı. 2027 yılında üretime başlanması planlanıyor.</div>
+              <div class="card-loc">Yeni tesis: Leipzig, Almanya</div>
+            </div>
+
+            <div class="news-card" onclick="selectCard(this, 2)">
+              <div class="card-top">
+                <div class="card-score score-blue">71</div>
+                <div class="card-info">
+                  <div class="card-title">Siemens expands Erlangen R&D capacity by 30%</div>
+                  <div class="card-meta">
+                    <span class="card-source">IndustryWeek</span>
+                    <span style="color:var(--color-border-primary)">·</span>
+                    <span class="card-date">30 Nis 2025</span>
+                    <span class="tag-pill tag-expansion" style="padding:1px 6px;font-size:10px">genişleme</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card-summary">Siemens, Erlangen'deki Ar-Ge merkezini yüzde 30 kapasite artışıyla genişletiyor. Proje 2025 sonu itibarıyla tamamlanacak.</div>
+              <div class="card-loc">Erlangen, Almanya (mevcut tesis genişlemesi)</div>
+            </div>
+
+            <div class="news-card" onclick="selectCard(this, 3)">
+              <div class="card-top">
+                <div class="card-score score-amber">55</div>
+                <div class="card-info">
+                  <div class="card-title">Renault seeks automation tender for Lyon assembly line</div>
+                  <div class="card-meta">
+                    <span class="card-source">IndustryWeek</span>
+                    <span style="color:var(--color-border-primary)">·</span>
+                    <span class="card-date">29 Nis 2025</span>
+                    <span class="tag-pill tag-tender" style="padding:1px 6px;font-size:10px">ihale</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card-summary">Renault, Lyon montaj hattı için otomasyon ekipmanı tedariki ihalesi açtı. Teklif son tarihi Haziran 2025.</div>
+              <div class="card-loc">Lyon, Fransa</div>
+            </div>
+
+            <div class="news-card" onclick="selectCard(this, 4)">
+              <div class="card-top">
+                <div class="card-score score-gray">28</div>
+                <div class="card-info">
+                  <div class="card-title">Ford closes Valencia plant due to restructuring</div>
+                  <div class="card-meta">
+                    <span class="card-source">Reuters</span>
+                    <span style="color:var(--color-border-primary)">·</span>
+                    <span class="card-date">28 Nis 2025</span>
+                    <span class="tag-pill tag-closure" style="padding:1px 6px;font-size:10px">kapanış</span>
+                  </div>
+                </div>
+              </div>
+              <div class="card-summary">Ford, İspanya'daki Valencia fabrikasını yeniden yapılanma çerçevesinde kalıcı olarak kapatma kararı aldı. 2.800 çalışan etkilenecek.</div>
+              <div class="card-loc">Valencia, İspanya</div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="detail-panel" id="detail-panel">
+          <div class="detail-title">BMW transfers Munich production line to Debrecen plant</div>
+
+          <div class="detail-score-row">
+            <div class="card-score score-green" style="width:40px;height:40px;font-size:15px">99</div>
+            <div>
+              <div class="detail-score-lbl">BIOS-Fit skoru</div>
+              <div style="font-size:11px;color:#27500A;font-weight:500">Yüksek Fırsat — Hemen iletişime geç</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="detail-section-lbl">Güven puanı</div>
+            <div style="display:flex;align-items:center;gap:6px">
+              <div class="confidence-bar-wrap" style="flex:1"><div class="confidence-bar" style="width:100%;background:#639922"></div></div>
+              <span style="font-size:11px;color:var(--color-text-secondary)">1.00</span>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <div class="detail-section-lbl">Türkçe özet</div>
+            <div class="detail-text">BMW, Münih'teki otomotiv üretim hattını Macaristan'ın Debrecen tesisine taşıma kararı aldı. Süreç 2026'nın ilk çeyreğinde tamamlanacak. Taşıma kapsamında 1.200 pozisyon yeniden yapılandırılacak.</div>
+          </div>
+
+          <div class="detail-section">
+            <div class="detail-section-lbl">Çıkarılan bilgiler</div>
+            <div>
+              <div class="detail-row"><span class="detail-row-lbl">Şirket</span><span class="detail-row-val">BMW AG</span></div>
+              <div class="detail-row"><span class="detail-row-lbl">Olay tipi</span><span class="detail-row-val"><span class="tag-pill tag-relocation" style="padding:1px 6px;font-size:10px">relocation</span></span></div>
+              <div class="detail-row"><span class="detail-row-lbl">Nereden</span><span class="detail-row-val">Münih, Almanya</span></div>
+              <div class="detail-row"><span class="detail-row-lbl">Nereye</span><span class="detail-row-val">Debrecen, Macaristan</span></div>
+              <div class="detail-row"><span class="detail-row-lbl">Sektör</span><span class="detail-row-val">Otomotiv</span></div>
+              <div class="detail-row"><span class="detail-row-lbl">Zaman</span><span class="detail-row-val">2026 Q1</span></div>
+              <div class="detail-row"><span class="detail-row-lbl">Kaynak güveni</span><span class="detail-row-val">Reuters (0.85)</span></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:6px;margin-top:auto">
+            <button class="action-btn primary">Kaynağa git</button>
+            <button class="action-btn" onclick="sendPrompt('Bu şirkete nasıl ulaşabilirim, satış dokümanı hazırla ↗')">Satış dokümanı hazırla ↗</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const cards = [
+  { title: "BMW transfers Munich production line to Debrecen plant", score: 99, scoreClass: "score-green", label: "Yüksek Fırsat — Hemen iletişime geç", labelColor: "#27500A", summary: "BMW, Münih'teki otomotiv üretim hattını Macaristan'ın Debrecen tesisine taşıma kararı aldı. Süreç 2026'nın ilk çeyreğinde tamamlanacak. Taşıma kapsamında 1.200 pozisyon yeniden yapılandırılacak.", company: "BMW AG", type: "relocation", typeClass: "tag-relocation", from: "Münih, Almanya", to: "Debrecen, Macaristan", sector: "Otomotiv", time: "2026 Q1", trust: "Reuters (0.85)", conf: 1.0 },
+  { title: "BASF announces new chemical plant in Leipzig", score: 84, scoreClass: "score-green", label: "Yüksek Fırsat — Hemen iletişime geç", labelColor: "#27500A", summary: "BASF, Leipzig'de 400 milyon Euro yatırımla yeni bir kimya üretim tesisi kuracağını açıkladı. 2027 yılında üretime başlanması planlanıyor.", company: "BASF SE", type: "new_plant", typeClass: "tag-new_plant", from: "—", to: "Leipzig, Almanya", sector: "Kimya", time: "2027 (yeni tesis)", trust: "Handelsblatt (0.85)", conf: 0.8 },
+  { title: "Siemens expands Erlangen R&D capacity by 30%", score: 71, scoreClass: "score-blue", label: "İzlenecek — Takip listesine al", labelColor: "#0C447C", summary: "Siemens, Erlangen'deki Ar-Ge merkezini yüzde 30 kapasite artışıyla genişletiyor. Proje 2025 sonu itibarıyla tamamlanacak.", company: "Siemens AG", type: "expansion", typeClass: "tag-expansion", from: "—", to: "Erlangen, Almanya", sector: "Elektrik / Otomasyon", time: "2025 Q4", trust: "IndustryWeek (0.70)", conf: 0.8 },
+  { title: "Renault seeks automation tender for Lyon assembly line", score: 55, scoreClass: "score-amber", label: "Şartlı İlgi — İhale takibi", labelColor: "#633806", summary: "Renault, Lyon montaj hattı için otomasyon ekipmanı tedariki ihalesi açtı. Teklif son tarihi Haziran 2025.", company: "Renault SA", type: "tender", typeClass: "tag-tender", from: "—", to: "Lyon, Fransa", sector: "Otomotiv", time: "Haz 2025 (ihale)", trust: "IndustryWeek (0.70)", conf: 0.6 },
+  { title: "Ford closes Valencia plant due to restructuring", score: 28, scoreClass: "score-gray", label: "Düşük Alaka — Arşivle", labelColor: "#444441", summary: "Ford, İspanya'daki Valencia fabrikasını yeniden yapılanma çerçevesinde kalıcı olarak kapatma kararı aldı. 2.800 çalışan etkilenecek.", company: "Ford Motor Co.", type: "closure", typeClass: "tag-closure", from: "Valencia, İspanya", to: "—", sector: "Otomotiv", time: "2025 (kapatma)", trust: "Reuters (0.85)", conf: 0.6 }
+];
+let selectedIdx = 0;
+function selectCard(el, idx) {
+  document.querySelectorAll('.news-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedIdx = idx;
+  const d = cards[idx];
+  const p = document.getElementById('detail-panel');
+  p.querySelector('.detail-title').textContent = d.title;
+  const scoreEl = p.querySelectorAll('.card-score')[0];
+  scoreEl.className = 'card-score ' + d.scoreClass;
+  scoreEl.style.width = '40px'; scoreEl.style.height = '40px'; scoreEl.style.fontSize = '15px';
+  scoreEl.textContent = d.score;
+  p.querySelector('.detail-score-row div:last-child div:last-child').textContent = d.label;
+  p.querySelector('.detail-score-row div:last-child div:last-child').style.color = d.labelColor;
+  const bar = p.querySelector('.confidence-bar');
+  const barColors = { 'score-green': '#639922', 'score-blue': '#378ADD', 'score-amber': '#EF9F27', 'score-gray': '#888780' };
+  bar.style.width = Math.round(d.conf * 100) + '%';
+  bar.style.background = barColors[d.scoreClass] || '#639922';
+  p.querySelector('.confidence-bar').nextElementSibling.textContent = d.conf.toFixed(2);
+  p.querySelector('.detail-text').textContent = d.summary;
+  const rows = p.querySelectorAll('.detail-row .detail-row-val');
+  rows[0].textContent = d.company;
+  rows[1].innerHTML = '<span class="tag-pill ' + d.typeClass + '" style="padding:1px 6px;font-size:10px">' + d.type + '</span>';
+  rows[2].textContent = d.from;
+  rows[3].textContent = d.to;
+  rows[4].textContent = d.sector;
+  rows[5].textContent = d.time;
+  rows[6].textContent = d.trust;
+}
+function filterTag(el, tag) {
+  document.querySelectorAll('.tag-pill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+function updateMinScore(v) {
+  document.getElementById('score-val').textContent = v + ' ve üzeri';
+}
+function removeRss(el) {
+  el.closest('.rss-item').remove();
+  const count = document.querySelectorAll('.rss-item').length;
+  document.getElementById('total-count').textContent = count > 0 ? count * 3 : 0;
+}
+function showAddRss() {
+  sendPrompt('RSS ekleme formunu nasıl tasarlamalıyım? URL doğrulama ve hata mesajı dahil');
+}
+function showRefreshing() {
+  const btn = event.target;
+  btn.textContent = 'Yükleniyor...';
+  setTimeout(() => { btn.textContent = 'Yenile'; }, 1200);
+}
+function doSearch(v) { }
+function applyFilter() { }
+</script>

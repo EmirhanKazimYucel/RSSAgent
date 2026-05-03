@@ -1,0 +1,36 @@
+BIOS-Fit skoru — referans isterler (endüstriyel satış / fiziksel operasyon odağı)
+
+Amaç
+  Haberi BIOS’un hedeflediği kullanım için uygunluk: Avrupa ve civarında fiziksel üretim / depo /
+  tesis / hat ile ilgili somut operasyonel olaylar (taşıma, kapanış, genişleme, yeni tesis, ihale).
+
+Toplam skor: 0–100
+  Toplam, aşağıdaki dört bileşenin toplamıdır (Gemini çıktısında rubric alanında verilir):
+  A. Operasyonel netlik (0–30)
+     Somut fabrika/tesis/depo/hat olayı net mi? Konuşma, makro politika, genel strateji ise düşük.
+  B. Coğrafi uyum (0–25)
+     Avrupa veya ürünün lojistik/endüstriyel satış coğrafyası ile ilişkisi; soyut küresel haber düşük.
+  C. Satış / ihale fırsatı (0–25)
+     Taşıma, yeni tesis, genişleme, kapanış veya somut ihale/CAPEX/teçhizat süreci için iş fırsatı.
+  D. Çıkarım kalitesi (0–20)
+     Şirket, lokasyonlar, sektör ve olay tipi alanlarının doluluğu ve tutarlılığı.
+
+Kategori (event_type)
+  relocation | closure | expansion | new_plant | tender | other
+  — Türkçe etiketler UI’da ayrıca map edilir (taşıma, kapanış, …).
+
+Kurallar
+  • event_type = other ise ham skor üst sınırla kısıtlanır (genel haber / düşük operasyonel uyum).
+  • Düşük çıkarım doluluğu (< ~%35) skora ceza uygulanır.
+  • Kaynak metni mümkünse RSS snippet yerine makale gövdesi ile zenginleştirilir (daha iyi sınıflandırma).
+
+Uygulama
+  backend/biosFit.js — finalizeBiosFit, normalizeEventType
+  backend/articleFetch.js — isteğe bağlı HTML gövde çekimi
+  backend/server.js — Gemini prompt + birleşik metin
+
+Ortam (opsiyonel)
+  GEMINI_MODEL — örn. gemini-2.5-flash (varsayılan kod içinde aynı)
+  ARTICLE_FETCH=0 — makale URL’sinden gövde çekimini kapat (yalnızca RSS metni)
+  GEMINI_CALL_GAP_MS — Gemini çağrıları arası bekleme (varsayılan ~450 ms)
+  RSSAGENT_FETCH_UA — tam metin isteği için User-Agent

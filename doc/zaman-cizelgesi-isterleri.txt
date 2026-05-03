@@ -1,0 +1,9 @@
+BIOS — Şirket zaman çizelgesi (referans isterler)
+
+1. Her şirket için tek satır; satırda o şirkete ait tüm olaylar aynı zaman ekseninde.
+2. Eksen: 14 ay (bugünden −6 … +7 ay), üstte ay etiketleri; “bugün” dikey çizgisi.
+3. Olaylar: olay tipine göre renk (taşıma, yeni tesis, genişleme, ihale, kapanış); skor rozeti; kısa etiket (lokasyon veya başlık özü).
+4. Sağ panel: etiket filtresi (Tümü dahil), sıralama (skor / şirket adı / olay sayısı), seçilen olayın detayı.
+5. Veri: publishedAt / ingestedAt ve time alanından tarih aralığı çıkarımı; filtreler uygulamanın genel filtreleriyle uyumlu.
+
+Canlı uygulama: frontend/src/components/CompanyTimeline.jsx
